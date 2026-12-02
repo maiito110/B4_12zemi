@@ -1,0 +1,20 @@
+\chapter{移動ロボットについて}
+\label{cha:field_experiments}
+\graphicspath{{figures/05_field_experiments}}
+
+
+\section{機体構成}
+\label{sec:exp_purpose}
+
+2つ設置したLiDARセンサの姿勢距離をキャリブレーションして、実環境に近く、視野の広い点群獲得を目指す。
+そのために、本稿では"床面を基準としたセンサ姿勢の推定"と"2つのLiDAR間の相対姿勢・距離の推定"の2種類のキャリブレーション評価実験を行う。\eqref{eq:normal_distribution}はガウス分布です．
+\begin{equation}
+  f(x \mid \mu, \sigma^2) = \frac{1}{\sqrt{2\pi\sigma^2}} \exp\left(-\frac{(x-\mu)^2}{2\sigma^2}\right)
+  \label{eq:normal_distribution}
+\end{equation}
+
+\section{LiDARの搭載方式}
+$(x_{k+1}, y_{k+1}, \theta_{k+1})$ 次の位置姿勢です．
+
+\section{搭載するセンサの概要}
+微小時間 $\Delta t$ の間の並進速度 $v$ および角速度 $\omega$ を使って更新されます．

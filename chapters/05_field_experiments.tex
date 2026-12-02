@@ -1,12 +1,14 @@
-\chapter{実環境におけるシステム評価}
+\chapter{システム評価実験}
 \label{cha:field_experiments}
 \graphicspath{{figures/05_field_experiments}}
 
+\section{LiDAR設置位置のキャリブレーション}
+\label{sec:exp1}
 
-\section{実験目的}
-\label{sec:exp_purpose}
+\subsection{実験目的}
 
-\eqref{eq:normal_distribution}はガウス分布です．
+2つ設置したLiDARセンサの姿勢距離をキャリブレーションして、実環境に近く、視野の広い点群獲得を目指す。
+そのために、本稿では"床面を基準としたセンサ姿勢の推定"と"2つのLiDAR間の相対姿勢・距離の推定"の2種類のキャリブレーション評価実験を行う。\eqref{eq:normal_distribution}はガウス分布です．
 \begin{equation}
   f(x \mid \mu, \sigma^2) = \frac{1}{\sqrt{2\pi\sigma^2}} \exp\left(-\frac{(x-\mu)^2}{2\sigma^2}\right)
   \label{eq:normal_distribution}
@@ -14,14 +16,16 @@
 
 
 
-\section{実験環境}
-\label{sec:exp_environment}
+\subsection{実験環境}
 
-実験環境を説明します．
+両実験とも、宇都宮大学キャンパス内の屋内ガレージで点群取得を行う。（水平で平らでいいよーっていう）
+面を基準としたセンサ姿勢の推定実験の実験方法を説明する。
+障害物の少ない四方が床面の地点5箇所で30秒静止した状態の点群を取得。得られた点群をセンサ姿勢推定システムで実行し、roll角,pitch角を取得し、中央値を補正値とする。
+2つのLiDAR間の相対姿勢・距離の推定の実験方法を説明する。
+ガレージ内を走行してmap生成用の点群を取得。ガレージ内5箇所で30秒静止状態の点群を取得。mapをGLIM-SLAMを用いて生成。ICPによるキャリブレーション評価システムを実行し、座標変換を取得。各パラメータの中央値を補正値として採用
 
 
-\section{実験結果}
-\label{sec:exp_results}
+\subsection{実験結果と考察}
 
 ロボットのオドメトリは\eqref{eq:odometry}で計算されます．
 次の位置姿勢 $(x_{k+1}, y_{k+1}, \theta_{k+1})$ は，現在の位置姿勢 $(x_k, y_k, \theta_k)$ と，微小時間 $\Delta t$ の間の並進速度 $v$ および角速度 $\omega$ を使って更新されます．
@@ -35,16 +39,81 @@
   \label{eq:odometry}
 \end{equation}
 
-\subsection{現在の位置姿勢}
-$(x_k, y_k, \theta_k)$ は現在の位置姿勢です．
+\section{IMUフィルタの評価実験}
+\label{sec:exp2}
+\graphicspath{{figures/05_field_experiments}}
 
-\subsection{次の位置姿勢}
-$(x_{k+1}, y_{k+1}, \theta_{k+1})$ 次の位置姿勢です．
 
-\subsection{更新}
-微小時間 $\Delta t$ の間の並進速度 $v$ および角速度 $\omega$ を使って更新されます．
+\subsection{実験目的}
+2つ設置したLiDARセンサの姿勢距離をキャリブレーションして、実環境に近く、視野の広い点群獲得を目指す。
+そのために、本稿では"床面を基準としたセンサ姿勢の推定"と"2つのLiDAR間の相対姿勢・距離の推定"の2種類のキャリブレーション評価実験を行う。\eqref{eq:normal_distribution}はガウス分布です．
+\begin{equation}
+  f(x \mid \mu, \sigma^2) = \frac{1}{\sqrt{2\pi\sigma^2}} \exp\left(-\frac{(x-\mu)^2}{2\sigma^2}\right)
+  \label{eq:normal_distribution}
+\end{equation}
 
-\section{考察}
-\label{sec:exp_discussion}
 
-考察します．
+
+\subsection{実験環境}
+
+両実験とも、宇都宮大学キャンパス内の屋内ガレージで点群取得を行う。（水平で平らでいいよーっていう）
+面を基準としたセンサ姿勢の推定実験の実験方法を説明する。
+障害物の少ない四方が床面の地点5箇所で30秒静止した状態の点群を取得。得られた点群をセンサ姿勢推定システムで実行し、roll角,pitch角を取得し、中央値を補正値とする。
+2つのLiDAR間の相対姿勢・距離の推定の実験方法を説明する。
+ガレージ内を走行してmap生成用の点群を取得。ガレージ内5箇所で30秒静止状態の点群を取得。mapをGLIM-SLAMを用いて生成。ICPによるキャリブレーション評価システムを実行し、座標変換を取得。各パラメータの中央値を補正値として採用
+
+
+\subsection{実験結果と考察}
+
+ロボットのオドメトリは\eqref{eq:odometry}で計算されます．
+次の位置姿勢 $(x_{k+1}, y_{k+1}, \theta_{k+1})$ は，現在の位置姿勢 $(x_k, y_k, \theta_k)$ と，微小時間 $\Delta t$ の間の並進速度 $v$ および角速度 $\omega$ を使って更新されます．
+
+\begin{equation}
+  \begin{cases}
+    x_{k+1} = x_k + v \Delta t \cos(\theta_k + \frac{\omega \Delta t}{2}) \\
+    y_{k+1} = y_k + v \Delta t \sin(\theta_k + \frac{\omega \Delta t}{2}) \\
+    \theta_{k+1} = \theta_k + \omega \Delta t
+  \end{cases}
+  \label{eq:odometry}
+\end{equation}
+
+\section{補正点群を用いた自己位置推定}
+\label{sec:exp3}
+\graphicspath{{figures/05_simulation_experiments}}
+
+
+\subsection{実験目的}
+2つ設置したLiDARセンサの姿勢距離をキャリブレーションして、実環境に近く、視野の広い点群獲得を目指す。
+そのために、本稿では"床面を基準としたセンサ姿勢の推定"と"2つのLiDAR間の相対姿勢・距離の推定"の2種類のキャリブレーション評価実験を行う。\eqref{eq:normal_distribution}はガウス分布です．
+\begin{equation}
+  f(x \mid \mu, \sigma^2) = \frac{1}{\sqrt{2\pi\sigma^2}} \exp\left(-\frac{(x-\mu)^2}{2\sigma^2}\right)
+  \label{eq:normal_distribution}
+\end{equation}
+
+
+
+\subsection{実験環境}
+
+両実験とも、宇都宮大学キャンパス内の屋内ガレージで点群取得を行う。（水平で平らでいいよーっていう）
+面を基準としたセンサ姿勢の推定実験の実験方法を説明する。
+障害物の少ない四方が床面の地点5箇所で30秒静止した状態の点群を取得。得られた点群をセンサ姿勢推定システムで実行し、roll角,pitch角を取得し、中央値を補正値とする。
+2つのLiDAR間の相対姿勢・距離の推定の実験方法を説明する。
+ガレージ内を走行してmap生成用の点群を取得。ガレージ内5箇所で30秒静止状態の点群を取得。mapをGLIM-SLAMを用いて生成。ICPによるキャリブレーション評価システムを実行し、座標変換を取得。各パラメータの中央値を補正値として採用
+
+
+\subsection{実験結果と考察}
+\label{sec:sim_discussion}
+\begin{table}[htb]
+  \centering
+  \caption{性能比較}
+  \label{tab:performance_comparison}
+  \begin{tabular}{lccc}
+    \toprule
+    項目 & 提案手法 & 従来手法 A & 従来手法 B \\
+    \midrule
+    精度 (\%) & 95.2 & 92.1 & 88.5 \\
+    処理時間 (ms) & 12.5 & 18.0 & 10.2 \\
+    消費電力 (W) & 3.1 & 3.5 & 2.9 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
