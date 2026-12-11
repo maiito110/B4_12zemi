@@ -1,14 +1,39 @@
 \chapter{提案手法}
 \label{cha:method}
+本章では、センサの選定、基盤システムの選定、2台のLiDRAのキャリブレーション、ICPによる真値の取得、IMUフィルタの実装による傾きの補正、ソフトウェア評価について述べる。
 \graphicspath{{figures/04_software_design}}
 \section{センサの選定}
 \label{fig:hardware}
-使用するLiDARセンサはLivox-MID360である(Fig.\ref{fig:hardware})．
+使用する3DLiDARは不整地の移動下でもなるべく多くの点群を取得でき、後述する手法のためにもIMU
+が内蔵されたものが望ましい。また、屋外の不整地での使用が見込まれるため、低コストのものが良いといえる。これらの条件から2つの候補が挙げられた(Fig.\ref{fig:hardware})。性能を以下に示す．
+
+\begin{table}[htb]
+  \centering
+  \caption{performance comparison of Livox Mid-360 and Unitree 4D LiDAR L1}
+  \label{tab:performance_comparison}
+  \begin{tabular}{lccc}
+    \toprule
+    Item & Livox Mid-360 & Unitree 4D LiDAR L1 \\
+    \midrule
+    Scanning method & Non-respetitive scanning (Livox proprietary) & MEMS rotating mirror\\
+    Field of view (FOV) & Horizontal 360°, Vertical 60° & Horizontal 360°, Vertical 90°\\
+    Maximum range & 100 m (reflectivity 80\%) & 70 m\\
+    point cloud rate & Up to 200,000 pts/s & Up to 43200 pts/s\\
+    Range accuracy & ±2 cm & ±2 cm\\
+    Weight & Approx 265 g & Approx 230 g\\
+    Dimensions & φ 60 mm × 58 mm & φ 70 mm × 55 mm\\
+    Price & JPY 91,7400 & JPY 36,000\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+この表のとおりにUnitreeのほうが価格、軽さの点では勝っていたが、点群の取得数においてLivoxのほうが圧倒的に多いことからLivox Mid-360を採用することにした。 
 
 \section{基盤システムの選定}
 \label{sec:mechanical_design}
 比較対象にslam使うからそれの選定とicpのライブラリ(open3d)
-\section{床面の法線認識によるLiDARセンサ姿勢推定システムの実装}
+\section{LiDARのキャリブレーション}
+\subsection{床面を基準としたセンサ姿勢の推定}
 \label{sec:kalman_filter}
 
 センサ姿勢推定システムの疑似コードは\ref{alg:kalman_filter}です．
@@ -43,7 +68,7 @@
   \end{algorithmic}
 \end{algorithm}
 
-\section{ICPによるキャリブレーション評価システムの実装}
+\subsection{ICPによるLiDAR間相対姿勢の推定}
 \label{sec:kalman_filter}
 
 ICPによるキャリブレーション評価システムの疑似コードは\ref{alg:kalman_filter}です．
@@ -79,7 +104,7 @@ ICPによるキャリブレーション評価システムの疑似コードは\r
 \end{algorithm}
 
 
-\section{IMU相補フィルタの実装}
+\section{IMUフィルタの実装}
 \label{sec:kalman_filter}
 
 IMU相補フィルタの疑似コードは\ref{alg:kalman_filter}です．
@@ -114,41 +139,11 @@ IMU相補フィルタの疑似コードは\ref{alg:kalman_filter}です．
   \end{algorithmic}
 \end{algorithm}
 
-\section{ICPを用いた自己位置推定の実装}
-\label{sec:kalman_filter}
+%\section{ICPを用いた自己位置推定の実装}
+%\label{sec:kalman_filter}
 
-IMU相補フィルタの疑似コードは\ref{alg:kalman_filter}です．
-あああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ
-
-\begin{algorithm}
-  \caption{Kalman Filter}
-  \label{alg:kalman_filter}
-  \begin{algorithmic}[1]
-    \State \textbf{Input:} Initial State $\mathbf{\hat{x}}_{0|0}$, Initial Covariance $\mathbf{P}_{0|0}$
-    \State \textbf{Output:} Estimated State at time $k$, $\mathbf{\hat{x}}_{k|k}$
-    \State
-    \For{$k = 1, 2, \dots$}
-    %
-    \State \textbf{Prediction Step}
-    %
-    \State \quad $\mathbf{\hat{x}}_{k|k-1} \gets \mathbf{A} \mathbf{\hat{x}}_{k-1|k-1} + \mathbf{B} \mathbf{u}_k$
-    \Comment{Project the state ahead}
-    \State \quad $\mathbf{P}_{k|k-1} \gets \mathbf{A} \mathbf{P}_{k-1|k-1} \mathbf{A}^{\top} + \mathbf{Q}$
-    \Comment{Project the error covariance ahead}
-    \State 
-    %
-    \State \textbf{Update Step}
-    %
-    \State \quad $\mathbf{K}_k \gets \mathbf{P}_{k|k-1} \mathbf{C}^{\top} (\mathbf{C} \mathbf{P}_{k|k-1} \mathbf{C}^{\top} + \mathbf{R})^{-1}$
-    \Comment{Compute the Kalman gain}
-    \State \quad $\mathbf{\hat{x}}_{k|k} \gets \mathbf{\hat{x}}_{k|k-1} + \mathbf{K}_k (\mathbf{y}_k - \mathbf{C} \mathbf{\hat{x}}_{k|k-1})$
-    \Comment{Update the state estimate}
-    \State \quad $\mathbf{P}_{k|k} \gets (\mathbf{I} - \mathbf{K}_k \mathbf{C}) \mathbf{P}_{k|k-1}$
-    \Comment{Update the error covariance}
-    \EndFor
-  \end{algorithmic}
-\end{algorithm}
-
+%IMU相補フィルタの疑似コードは\ref{alg:kalman_filter}です．
+%あああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああああ
 \section{ソフトウェア評価}
 \label{sec:software_evaluation}
 ソフトウェアの評価をします．
